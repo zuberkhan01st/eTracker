@@ -2,7 +2,7 @@ package handlers
 
 import (
 	"context"
-	"fmt"
+	"log"
 	"net/http"
 	"time"
 
@@ -25,25 +25,30 @@ func NewTrackHandler(storage storage.Storage) *TrackHandler {
 }
 
 func (h *TrackHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	entryID := r.URL.Path[len("/track/"):]
+	if entryID == "" {
+		http.Error(w, "missing entry id", http.StatusBadRequest)
+		return
+	}
 
-	//Extract email_id
-	emailId := r.URL.Path[len("/track/"):]
+	isLikelyPrefetch := httputil.IsLikelyPrefetchRequest(r)
 
 	//Record the open event
 	event := &storage.TrackingEvent{
-		ID:        uuid.New().String(),
-		EmailId:   emailId,
-		Timestamp: time.Now(),
-		IP:        httputil.GetClientIP(r),
-		UserAgent: r.UserAgent(),
-		OpenedAt:  time.Now(),
+		ID:               uuid.New().String(),
+		EntryID:          entryID,
+		Timestamp:        time.Now().UTC(),
+		IP:               httputil.GetClientIP(r),
+		UserAgent:        r.UserAgent(),
+		OpenedAt:         time.Now().UTC(),
+		IsLikelyPrefetch: isLikelyPrefetch,
 	}
 
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
 
 	if err := h.storage.RecordOpen(ctx, event); err != nil {
-		fmt.Printf("Failed to record open: %v\n", err)
+		log.Printf("failed to record open: %v", err)
 
 	}
 

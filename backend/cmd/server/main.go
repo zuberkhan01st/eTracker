@@ -34,11 +34,13 @@ func main() {
 	// Create handlers
 	trackHandler := handlers.NewTrackHandler(store)
 	statsHandler := handlers.NewStatsHandler(store)
+	customerHandler := handlers.NewCustomerHandler(store)
 
 	// Setup router
 	mux := http.NewServeMux()
 	mux.Handle("/track/", trackHandler) // /track/{email-id}
 	mux.Handle("/stats/", statsHandler) // /stats/{email-id}
+	mux.Handle("/customer/", customerHandler) // /customer/{email}
 	mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
 		w.Write([]byte("OK"))

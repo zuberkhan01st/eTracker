@@ -6,28 +6,45 @@ import (
 )
 
 type TrackingEvent struct {
+	ID               string    `json:"id"`
+	CustomerID       string    `json:"customer_id"`
+	EntryID          string    `json:"entry_id"`
+	Timestamp        time.Time `json:"timestamp"`
+	UserAgent        string    `json:"user_agent"`
+	IP               string    `json:"ip"`
+	OpenedAt         time.Time `json:"opened_at"`
+	IsLikelyPrefetch bool      `json:"is_likely_prefetch"`
+}
+
+type Entry struct {
+	ID         string    `json:"id"`
+	CustomerID string    `json:"customer_id"`
+	SentAt     time.Time `json:"sent_at"`
+	SentTo     string    `json:"sent_to"`
+	CreatedAt  time.Time `json:"created_at"`
+}
+
+type Customer struct {
 	ID        string    `json:"id"`
-	EmailId   string    `json:"email_id"`
-	Timestamp time.Time `json:"timestamp"`
-	UserAgent string    `json:"user_agent"`
-	IP        string    `json:"ip"`
-	OpenedAt  time.Time `json:"opened_at"`
+	Name      string    `json:"name"`
+	Email     string    `json:"email"`
+	CreatedAt time.Time `json:"created_at"`
 }
 
 type Stats struct {
-	TotalOpens   int       `json:"total_opens"`
-	UniqueEmails int       `json:"unique_emails"`
-	LastOpen     time.Time `json:"last_open"`
+	TotalOpens          int       `json:"total_opens"`
+	UniqueOpeners       int       `json:"unique_openers"`
+	LikelyPrefetchOpens int       `json:"likely_prefetch_opens"`
+	LastOpen            time.Time `json:"last_open"`
 }
 
 type Storage interface {
 	RecordOpen(ctx context.Context, event *TrackingEvent) error
-
-	GetStats(ctx context.Context, emailId string) (stats Stats, err error)
-
-	// GetOpens retrieves all opens for an email
-	GetOpens(ctx context.Context, emailID string) ([]*TrackingEvent, error)
-
-	// Close releases any resources held by the storage implementation
+	GetStats(ctx context.Context, entryID string) (Stats, error)
+	GetOpens(ctx context.Context, entryID string) ([]*TrackingEvent, error)
+	GetEntries(ctx context.Context, customerID string) ([]*Entry, error)
+	CreateEntry(ctx context.Context, entry *Entry) (Entry, error)
+	CreateCustomer(ctx context.Context, customer *Customer) (Customer, error)
+	GetCustomer(ctx context.Context, email string) (Customer, error)
 	Close() error
 }

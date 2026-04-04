@@ -22,12 +22,12 @@ func (h *StatsHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
 
-	emailID := strings.TrimPrefix(r.URL.Path, "/stats/")
-	if emailID == "" {
-		http.Error(w, "missing email id", http.StatusBadRequest)
+	entryID := strings.TrimPrefix(r.URL.Path, "/stats/")
+	if entryID == "" {
+		http.Error(w, "missing entry id", http.StatusBadRequest)
 		return
 	}
-	stats, err := h.storage.GetStats(ctx, emailID)
+	stats, err := h.storage.GetStats(ctx, entryID)
 	if err != nil {
 		http.Error(w, "failed to retrieve stats", http.StatusInternalServerError)
 		return
@@ -36,3 +36,4 @@ func (h *StatsHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	httputil.WriteJSON(w, stats)
 
 }
+
