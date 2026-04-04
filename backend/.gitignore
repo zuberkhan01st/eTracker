@@ -1,3 +1,21 @@
 .env
+.env.*
+!.env.example
+
+# Go build and coverage artifacts
 bin/
+dist/
+*.test
+*.out
 .coverprofile
+coverage.out
+
+# Local databases
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Logs and OS/editor noise
+*.log
+.DS_Store

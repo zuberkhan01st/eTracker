@@ -62,12 +62,24 @@ func (s *SQLiteStorage) RecordOpen(ctx context.Context, event *TrackingEvent) er
 }
 
 func (s *SQLiteStorage) GetStats(ctx context.Context, emailId string) (stats Stats, err error) {
-	query := `SELECT COUNT(*) as total_opens, COUNT(DISTINCT email_id) as unique_emails, MAX(opened_at) as last_open FROM tracking_events WHERE email_id = ?;`
+	query := `
+		SELECT
+			COUNT(*) AS total_opens,
+			COUNT(DISTINCT email_id) AS unique_emails,
+			COALESCE(MAX(unixepoch(opened_at)), 0) AS last_open_unix
+		FROM tracking_events
+		WHERE email_id = ?;
+	`
 
 	row := s.db.QueryRowContext(ctx, query, emailId)
+	var lastOpenUnix int64
 
-	if err := row.Scan(&stats.TotalOpens, &stats.UniqueEmails, &stats.LastOpen); err != nil {
+	if err := row.Scan(&stats.TotalOpens, &stats.UniqueEmails, &lastOpenUnix); err != nil {
 		return stats, fmt.Errorf("failed to get stats: %w", err)
+	}
+
+	if lastOpenUnix > 0 {
+		stats.LastOpen = time.Unix(lastOpenUnix, 0).UTC()
 	}
 
 	return stats, nil
