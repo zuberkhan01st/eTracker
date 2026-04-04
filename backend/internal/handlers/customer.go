@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"strings"
 	"time"
@@ -46,6 +47,10 @@ func (h *CustomerHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 		customer, err := h.storage.GetCustomer(ctx, email)
 		if err != nil {
+			if strings.Contains(err.Error(), "customer not found") || errors.Is(err, http.ErrMissingFile) {
+				http.Error(w, "customer not found", http.StatusNotFound)
+				return
+			}
 			http.Error(w, "failed to retrieve customer", http.StatusInternalServerError)
 			return
 		}

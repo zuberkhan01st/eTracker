@@ -117,6 +117,9 @@ func (s *SQLiteStorage) GetCustomer(ctx context.Context, email string) (Customer
 	row := s.db.QueryRowContext(ctx, query, email)
 	var customer Customer
 	if err := row.Scan(&customer.ID, &customer.Name, &customer.Email, &customer.CreatedAt); err != nil {
+		if err == sql.ErrNoRows {
+			return customer, fmt.Errorf("customer not found: %w", err)
+		}
 		return customer, fmt.Errorf("failed to scan customer: %w", err)
 	}
 	return customer, nil
