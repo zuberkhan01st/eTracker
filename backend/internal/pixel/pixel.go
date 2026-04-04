@@ -1,0 +1,37 @@
+package pixel
+
+import (
+	"net/http"
+	"sync"
+)
+
+type Pixel struct {
+	data []byte
+	once sync.Once
+}
+
+func New() *Pixel {
+	p := &Pixel{}
+
+	//1x1 tra
+	p.once.Do(func() {
+		p.data = []byte{
+			0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 0x01, 0x00,
+			0x01, 0x00, 0x80, 0x00, 0x00, 0xff, 0xff, 0xff,
+			0x00, 0x00, 0x00, 0x2c, 0x00, 0x00, 0x00, 0x00,
+			0x01, 0x00, 0x01, 0x00, 0x00, 0x02, 0x02, 0x44,
+			0x01, 0x00, 0x3b,
+		}
+
+	})
+
+	return p
+}
+
+func (p *Pixel) Serve(w http.ResponseWriter) {
+	w.Header().Set("Content-Type", "image/gif")
+	w.Header().Set("Cache-Control", "no-cache, no-store, must-revalidate")
+	w.Header().Set("Pragma", "no-cache")
+	w.Header().Set("Expires", "0")
+	w.Write(p.data)
+}
