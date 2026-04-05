@@ -7,10 +7,12 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
 	"github.com/zuberkhan01st/eTracker/internal/handlers"
+	"github.com/zuberkhan01st/eTracker/internal/httputil"
 	"github.com/zuberkhan01st/eTracker/internal/middleware"
 	"github.com/zuberkhan01st/eTracker/internal/storage"
 )
@@ -37,6 +39,7 @@ func main() {
 	customerHandler := handlers.NewCustomerHandler(store)
 	entriesHandler := handlers.NewEntriesHandler(store)
 	eventsHandler := handlers.NewEventsHandler(store)
+	apiV1Handler := handlers.NewAPIV1Handler(store)
 
 	// Setup router
 	mux := http.NewServeMux()
@@ -48,16 +51,32 @@ func main() {
 	mux.Handle("/entries", entriesHandler)    // /entries
 	mux.Handle("/events/", eventsHandler)     // /events/{entry-id}
 	mux.Handle("/events", eventsHandler)      // /events
-	mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusOK)
-		w.Write([]byte("OK"))
-	})
+	mux.Handle("/api/v1/", apiV1Handler)      // JSON API for web/extension clients
+	healthHandler := func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet {
+			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
+
+		t := time.Now().UTC()
+		httputil.WriteJSON(w, map[string]interface{}{
+			"status":  "ok",
+			"service": "email-tracker",
+			"time":    t,
+		})
+	}
+	mux.HandleFunc("/healthz", healthHandler)
+	mux.HandleFunc("/health", healthHandler)
 
 	// Apply middleware chain
 	rateLimiter := middleware.NewRateLimiter(*rate, time.Minute)
+	allowedOrigins := strings.Split(os.Getenv("ALLOWED_ORIGINS"), ",")
+	cors := middleware.NewCORS(allowedOrigins)
 	handler := middleware.Logger(
-		middleware.RequestIDMiddleware(
-			rateLimiter.Limit(mux),
+		cors.Handler(
+			middleware.RequestIDMiddleware(
+				rateLimiter.Limit(mux),
+			),
 		),
 	)
 

@@ -38,6 +38,18 @@ type Stats struct {
 	LastOpen            time.Time `json:"last_open"`
 }
 
+type EntryStatus struct {
+	EntryID        string    `json:"entry_id"`
+	CustomerID     string    `json:"customer_id"`
+	SentTo         string    `json:"sent_to"`
+	CreatedAt      time.Time `json:"created_at"`
+	TotalOpens     int       `json:"total_opens"`
+	HasOpen        bool      `json:"has_open"`
+	LastOpen       time.Time `json:"last_open"`
+	LatestEventID  string    `json:"latest_event_id"`
+	LastOpenedUnix int64     `json:"-"`
+}
+
 type Storage interface {
 	RecordOpen(ctx context.Context, event *TrackingEvent) error
 	GetStats(ctx context.Context, entryID string) (Stats, error)
@@ -46,5 +58,6 @@ type Storage interface {
 	CreateEntry(ctx context.Context, entry *Entry) (Entry, error)
 	CreateCustomer(ctx context.Context, customer *Customer) (Customer, error)
 	GetCustomer(ctx context.Context, email string) (Customer, error)
+	GetRecentEntryStatuses(ctx context.Context, customerID string, limit int) ([]*EntryStatus, error)
 	Close() error
 }
