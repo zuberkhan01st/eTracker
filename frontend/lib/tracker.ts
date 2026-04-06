@@ -84,46 +84,32 @@ export async function fetchJson<T>(path: string, init?: RequestInit): Promise<T>
 
 export async function ensureCustomer(name: string, email: string): Promise<Customer> {
   const normalizedEmail = email.trim().toLowerCase();
-  const encodedEmail = encodeURIComponent(normalizedEmail);
-  const lookup = await fetch(`${API_PREFIX}/customer/${encodedEmail}`);
 
-  if (lookup.ok) {
-    return (await lookup.json()) as Customer;
-  }
-
-  if (lookup.status !== 404) {
-    const text = await lookup.text();
-    throw new Error(text || "Unable to look up customer");
-  }
-
-  const payload = new URLSearchParams({
-    name: name.trim() || normalizedEmail.split("@")[0],
-    email: normalizedEmail,
-  });
-
-  const created = await fetch(`${API_PREFIX}/customer/`, {
+  const response = await fetch(`${API_PREFIX}/api/v1/customers/signup`, {
     method: "POST",
     headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
+      "Content-Type": "application/json",
     },
-    body: payload.toString(),
+    body: JSON.stringify({
+      name: name.trim() || normalizedEmail.split("@")[0],
+      email: normalizedEmail,
+    }),
   });
 
-  return readJson<Customer>(created);
+  const payload = await readJson<{ customer: Customer }>(response);
+  return payload.customer;
 }
 
 export async function createEntry(customerId: string, sentTo: string): Promise<Entry> {
-  const payload = new URLSearchParams({
-    customer_id: customerId,
-    sent_to: sentTo,
-  });
-
-  const created = await fetch(`${API_PREFIX}/entries/`, {
+  const created = await fetch(`${API_PREFIX}/api/v1/entries`, {
     method: "POST",
     headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
+      "Content-Type": "application/json",
     },
-    body: payload.toString(),
+    body: JSON.stringify({
+      customer_id: customerId,
+      sent_to: sentTo,
+    }),
   });
 
   return readJson<Entry>(created);

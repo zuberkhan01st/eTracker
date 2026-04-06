@@ -1,0 +1,133 @@
+:root {
+  color-scheme: light;
+  --bg: #f4f7fb;
+  --card: rgba(255, 255, 255, 0.92);
+  --text: #0f172a;
+  --muted: #5a6b84;
+  --accent: #0f7adb;
+  --accent-strong: #0758a7;
+  --border: rgba(125, 147, 176, 0.22);
+  --ok: #1f9d55;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 360px;
+  font-family: "Segoe UI", Tahoma, sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at top right, rgba(15, 122, 219, 0.18), transparent 36%),
+    radial-gradient(circle at left bottom, rgba(31, 157, 85, 0.12), transparent 30%),
+    linear-gradient(180deg, #f8fbff 0%, var(--bg) 100%);
+}
+
+.shell {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 12px;
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.08);
+  backdrop-filter: blur(10px);
+}
+
+.hero h1 {
+  margin: 2px 0 0;
+  font-size: 18px;
+  line-height: 1.1;
+}
+
+.eyebrow {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--accent-strong);
+  font-weight: 700;
+}
+
+.hero p,
+#status,
+.meta {
+  color: var(--muted);
+}
+
+.hero p {
+  margin: 8px 0 0;
+  font-size: 12px;
+}
+
+.form-grid {
+  display: grid;
+  gap: 8px;
+}
+
+input,
+button {
+  font: inherit;
+}
+
+input {
+  width: 100%;
+  border: 1px solid rgba(125, 147, 176, 0.38);
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--text);
+}
+
+button {
+  border: none;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+  color: #fff;
+}
+
+.secondary {
+  background: #edf3fb;
+  color: #17304f;
+}
+
+.actions {
+  display: grid;
+  gap: 8px;
+}
+
+.entry {
+  display: grid;
+  gap: 3px;
+  padding: 8px 0;
+  border-bottom: 1px dashed rgba(125, 147, 176, 0.3);
+}
+
+.entry:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.tick {
+  color: var(--ok);
+  font-weight: 800;
+}
+
+.dot {
+  color: #94a3b8;
+}
+
+.meta {
+  font-size: 11px;
+}

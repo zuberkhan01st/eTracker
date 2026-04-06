@@ -26,7 +26,7 @@ async function removeStorage(keys) {
 
 function setStatus(text, isError = false) {
   statusNode.textContent = text;
-  statusNode.style.color = isError ? "#b91c1c" : "#52627a";
+  statusNode.style.color = isError ? "#b91c1c" : "var(--muted)";
 }
 
 function renderEntries(entries) {
@@ -106,7 +106,10 @@ async function refreshStatuses() {
   setStatus("Fetching recent statuses...");
 
   try {
-    const response = await fetch(`${backendUrl}/api/v1/customers/${encodeURIComponent(customer.id)}/recent-status?limit=20`);
+    const response = await fetch(
+      `${backendUrl}/api/v1/customers/${encodeURIComponent(customer.id)}/recent-status?limit=20`
+    );
+
     if (!response.ok) {
       throw new Error(await response.text());
     }
