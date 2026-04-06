@@ -32,9 +32,3 @@ ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000 go run ./cmd/server
 
 The middleware also allows `chrome-extension://*` origins.
 
-## Next steps for Gmail integration
-
-1. Add a content script to parse Gmail message list rows and recipient addresses.
-2. Map recipient/thread metadata to your entry IDs.
-3. Request recent statuses and inject `✓✓` icon in Gmail UI.
-4. Add debounce and DOM mutation observers for Gmail dynamic renders.
