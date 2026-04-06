@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>eTracker Gmail Status</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero card">
+        <div class="eyebrow">eTracker</div>
+        <h1>Gmail Status</h1>
+        <p>Signup a customer, keep the backend URL handy, and refresh the latest open statuses.</p>
+      </section>
+
+      <section class="card form-grid">
+        <input id="backend" placeholder="Backend URL" value="http://127.0.0.1:8080" />
+        <input id="name" placeholder="Customer name" />
+        <input id="email" placeholder="Customer email" type="email" />
+        <button id="signup" class="primary">Signup / Resolve Customer</button>
+      </section>
+
+      <section class="card actions">
+        <button id="refresh" class="secondary">Refresh statuses</button>
+        <button id="clear" class="secondary">Clear local data</button>
+        <div id="status">Ready.</div>
+      </section>
+
+      <section class="card">
+        <div id="entries"></div>
+      </section>
+    </main>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

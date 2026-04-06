@@ -7,7 +7,7 @@ PORT ?= 8080
 DB ?= ./dev.db
 RATE ?= 100
 
-.PHONY: help tidy fmt vet test build run dev clean docker-build docker-run
+.PHONY: help tidy fmt vet test build run dev watch air clean docker-build docker-run
 
 help:
 	@echo "Available targets:"
@@ -18,6 +18,8 @@ help:
 	@echo "  make build        - build binary into bin/"
 	@echo "  make run          - run server with defaults"
 	@echo "  make dev          - run server with dev overrides"
+	@echo "  make watch        - run with live reload (air)"
+	@echo "  make air          - alias for make watch"
 	@echo "  make clean        - remove build artifacts and local db"
 	@echo "  make docker-build - build docker image"
 	@echo "  make docker-run   - run docker image"
@@ -45,6 +47,12 @@ run:
 
 dev:
 	go run $(CMD_PATH) -port 8080 -db ./dev.db -rate 200
+
+watch:
+	air
+
+air:
+	$(MAKE) watch
 
 clean:
 	rm -rf $(BIN_DIR)/
